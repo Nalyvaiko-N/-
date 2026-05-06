@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Звіт по рекламі — Organic Beauty UA</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text: #1a1916;
+    --text2: #6b6a65;
+    --text3: #a09f9a;
+    --accent: #1a6ef5;
+    --accent-soft: #e8f0fe;
+    --green: #1a8a5a;
+    --green-soft: #e4f4ec;
+    --red: #c93535;
+    --red-soft: #fdeaea;
+    --amber: #b36200;
+    --amber-soft: #fef3e2;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--text);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 16px; height: 16px; }
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .topbar-client {
+    font-size: 13px; color: var(--text2);
+    padding: 4px 10px;
+    background: var(--surface2);
+    border-radius: 20px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .platform-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; color: var(--text2);
+    padding: 5px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+  }
+  .platform-badge span { width: 8px; height: 8px; border-radius: 50%; background: #1877f2; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  /* HEADER SECTION */
+  .report-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
+  }
+  .report-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .report-header p { color: var(--text2); margin-top: 4px; font-size: 13px; }
+  .period-tabs {
+    display: flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+  }
+  .tab-btn {
+    padding: 7px 16px; border: none; background: transparent;
+    border-radius: 6px; cursor: pointer;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--text2); transition: all 0.15s;
+  }
+  .tab-btn:hover { background: var(--surface2); color: var(--text); }
+  .tab-btn.active { background: var(--text); color: #fff; }
+
+  /* METRICS GRID */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: box-shadow 0.15s;
+  }
+  .metric-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  .metric-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 8px; }
+  .metric-value { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); line-height: 1.1; }
+  .metric-delta {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 8px; font-size: 12px; font-weight: 500;
+    padding: 3px 8px; border-radius: 20px;
+  }
+  .delta-up { background: var(--green-soft); color: var(--green); }
+  .delta-down { background: var(--red-soft); color: var(--red); }
+
+  /* CHARTS ROW */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 720px) { .charts-row { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .chart-card-title {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    margin-bottom: 4px;
+  }
+  .chart-card-sub { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+  .chart-legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text2);
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* CAMPAIGNS TABLE */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .table-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-header h2 { font-size: 14px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text3);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+    color: var(--text);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface2); }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .campaign-name { font-weight: 600; font-size: 13px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-active { background: var(--green-soft); color: var(--green); }
+  .badge-paused { background: var(--amber-soft); color: var(--amber); }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* INSIGHTS */
+  .insights-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .insight-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .insight-icon.green { background: var(--green-soft); }
+  .insight-icon.red { background: var(--red-soft); }
+  .insight-icon.amber { background: var(--amber-soft); }
+  .insight-icon.blue { background: var(--accent-soft); }
+  .insight-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .insight-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* FOOTER */
+  .footer {
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-note { font-size: 12px; color: var(--text3); }
+  .updated-dot {
+    display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--green);
+    margin-right: 6px; vertical-align: middle;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap { margin-top: 6px; }
+  .progress-bar-bg { height: 4px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .topbar { padding: 0 16px; }
+    .main { padding: 20px 12px; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    table { font-size: 12px; }
+    thead th, tbody td { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="8" width="3" height="6" rx="1" fill="white"/>
+        <rect x="6.5" y="5" width="3" height="9" rx="1" fill="white"/>
+        <rect x="11" y="2" width="3" height="12" rx="1" fill="white"/>
+      </svg>
+    </div>
+    <span class="topbar-title">AdReport</span>
+    <span class="topbar-client" id="top-client">Organic Beauty UA</span>
+  </div>
+  <div class="topbar-right">
+    <div class="platform-badge"><span></span> Meta Ads</div>
+  </div>
+</nav>
+
+<main class="main">
+
+  <div class="report-header">
+    <div>
+      <h1 id="report-title">Звіт за сьогодні</h1>
+      <p id="report-sub">06 травня 2026 · Таргетована реклама</p>
+    </div>
+    <div class="period-tabs">
+      <button class="tab-btn active" onclick="switchPeriod('today', this)">Сьогодні</button>
+      <button class="tab-btn" onclick="switchPeriod('7d', this)">7 днів</button>
+      <button class="tab-btn" onclick="switchPeriod('30d', this)">30 днів</button>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics-grid" id="metrics-grid"></div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-card-title">Витрати та ліди</div>
+      <div class="chart-card-sub">Динаміка по днях</div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#1a6ef5"></span>Витрати (грн)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#1a8a5a"></span>Ліди</span>
+      </div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chart-main" role="img" aria-label="Графік витрат та лідів по днях">Динаміка витрат та лідів.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Бюджет по кампаніях</div>
+      <div class="chart-card-sub">Розподіл витрат</div>
+      <div id="pie-legend" class="chart-legend" style="flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+      <div style="position:relative;height:160px;">
+        <canvas id="chart-pie" role="img" aria-label="Розподіл бюджету між кампаніями">Розподіл витрат між кампаніями.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="insights-row" id="insights-row"></div>
+
+  <!-- CAMPAIGNS TABLE -->
+  <div class="table-card">
+    <div class="table-header">
+      <h2>Кампанії</h2>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Назва</th>
+            <th>Витрати</th>
+            <th>Покази</th>
+            <th>Кліки</th>
+            <th>CTR</th>
+            <th>Ліди</th>
+            <th>CPL</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="campaign-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-note">
+      <span class="updated-dot"></span>
+      Дані оновлено 06.05.2026 о 09:00 · Meta Ads · Підготовлено таргетологом
+    </div>
+    <div class="footer-note">© 2026 AdReport</div>
+  </div>
+
+</main>
+
+<script>
+const DATA = {
+  today: {
+    title: 'Звіт за сьогодні',
+    sub: '06 травня 2026 · Таргетована реклама',
+    metrics: [
+      { label: 'Витрати', value: '1 240 ₴', delta: '+5%', up: true },
+      { label: 'Покази', value: '38 500', delta: '+12%', up: true },
+      { label: 'Кліки', value: '742', delta: '+8%', up: true },
+      { label: 'CTR', value: '1.93%', delta: '+0.2%', up: true },
+      { label: 'Ліди', value: '17', delta: '+2', up: true },
+      { label: 'CPL', value: '72.9 ₴', delta: '-4%', up: true },
+    ],
+    days: ['30.04','01.05','02.05','03.05','04.05','05.05','06.05'],
+    spend: [980,1050,1120,1090,1180,1200,1240],
+    leads: [13,14,15,14,16,16,17],
+    pie: { labels:['Lookalike','Ретаргетинг','Широка','Stories'], data:[520,380,220,120] },
+    campaigns: [
+      { name:'Lookalike — жінки 25–45', spend:'520 ₴', impressions:'16 200', clicks:'312', ctr:'1.93%', leads:8, cpl:'65 ₴', status:'paused' },
+      { name:'Ретаргетинг — кошик', spend:'380 ₴', impressions:'9 800', clicks:'245', ctr:'2.50%', leads:6, cpl:'63 ₴', status:'active' },
+      { name:'Широка — інтереси', spend:'220 ₴', impressions:'10 500', clicks:'142', ctr:'1.35%', leads:2, cpl:'110 ₴', status:'paused' },
+      { name:'Instagram Stories', spend:'120 ₴', impressions:'2 000', clicks:'43', ctr:'2.15%', leads:1, cpl:'120 ₴', status:'active' },
+    ],
+    insights: [
+      { icon:'📈', type:'green', title:'Ретаргетинг — лідер', text:'CTR 2.50% і CPL 63 ₴ — найефективніша кампанія. Рекомендую збільшити бюджет.' },
+      { icon:'⭐', type:'blue', title:'Lookalike масштабувати', text:'8 лідів по 65 ₴ — стабільний результат. Готова до збільшення бюджету.' },
+      { icon:'⏸', type:'amber', title:'Широка на паузі', text:'CPL 110 ₴ — вдвічі дорожче від кращих кампаній. Зупинена для оптимізації.' },
+      { icon:'💡', type:'blue', title:'Stories — протестувати', text:'Малий бюджет, але CTR 2.15%. Варто протестувати окремо з новими креативами.' },
+    ]
+  },
+  '7d': {
+    title: 'Звіт за 7 днів',
+    sub: '30 квітня — 06 травня 2026 · Таргетована реклама',
+    metrics: [
+      { label: 'Витрати', value: '8 220 ₴', delta: '+11%', up: true },
+      { label: 'Покази', value: '261 000', delta: '+9%', up: true },
+      { label: 'Кліки', value: '4 980', delta: '+14%', up: true },
+      { label: 'CTR', value: '1.91%', delta: '+0.3%', up: true },
+      { label: 'Ліди', value: '105', delta: '+18', up: true },
+      { label: 'CPL', value: '78.3 ₴', delta: '-6%', up: true },
+    ],
+    days: ['30.04','01.05','02.05','03.05','04.05','05.05','06.05'],
+    spend: [980,1050,1120,1090,1180,1200,1240],
+    leads: [13,14,15,14,16,16,17],
+    pie: { labels:['Lookalike','Ретаргетинг','Широка','Stories'], data:[3450,2640,1540,590] },
+    campaigns: [
+      { name:'Lookalike — жінки 25–45', spend:'3 450 ₴', impressions:'109 000', clicks:'2 100', ctr:'1.93%', leads:52, cpl:'66 ₴', status:'active' },
+      { name:'Ретаргетинг — кошик', spend:'2 640 ₴', impressions:'67 000', clicks:'1 680', ctr:'2.51%', leads:38, cpl:'69 ₴', status:'active' },
+      { name:'Широка — інтереси', spend:'1 540 ₴', impressions:'72 000', clicks:'950', ctr:'1.32%', leads:10, cpl:'154 ₴', status:'paused' },
+      { name:'Instagram Stories', spend:'590 ₴', impressions:'13 000', clicks:'250', ctr:'1.92%', leads:5, cpl:'118 ₴', status:'active' },
+    ],
+    insights: [
+      { icon:'📈', type:'green', title:'Зростання лідів +18', text:'105 лідів за тиждень — стабільний приріст. Тренд позитивний.' },
+      { icon:'💰', type:'green', title:'CPL знижується', text:'CPL впав на 6% до 78.3 ₴ при збільшенні витрат. Ефективність росте.' },
+      { icon:'⏸', type:'amber', title:'Широка — збитки', text:'154 ₴ за лід — у 2+ рази дорожче. 1 540 ₴ витрачено неефективно.' },
+      { icon:'💡', type:'blue', title:'Ретаргетинг недофінансований', text:'38 лідів по 69 ₴ — чудовий результат з меншим бюджетом ніж Lookalike.' },
+    ]
+  },
+  '30d': {
+    title: 'Звіт за 30 днів',
+    sub: '07 квітня — 06 травня 2026 · Таргетована реклама',
+    metrics: [
+      { label: 'Витрати', value: '34 800 ₴', delta: '+22%', up: true },
+      { label: 'Покази', value: '1.1M', delta: '+18%', up: true },
+      { label: 'Кліки', value: '21 400', delta: '+20%', up: true },
+      { label: 'CTR', value: '1.94%', delta: '+0.4%', up: true },
+      { label: 'Ліди', value: '438', delta: '+71', up: true },
+      { label: 'CPL', value: '79.5 ₴', delta: '-8%', up: true },
+    ],
+    days: ['09.04','13.04','17.04','21.04','25.04','29.04','06.05'],
+    spend: [3800,4100,4600,5100,5400,5600,6200],
+    leads: [40,46,54,62,70,78,88],
+    pie: { labels:['Lookalike','Ретаргетинг','Широка','Stories'], data:[14600,11200,6500,2500] },
+    campaigns: [
+      { name:'Lookalike — жінки 25–45', spend:'14 600 ₴', impressions:'462 000', clicks:'9 050', ctr:'1.96%', leads:218, cpl:'67 ₴', status:'active' },
+      { name:'Ретаргетинг — кошик', spend:'11 200 ₴', impressions:'284 000', clicks:'7 140', ctr:'2.51%', leads:162, cpl:'69 ₴', status:'active' },
+      { name:'Широка — інтереси', spend:'6 500 ₴', impressions:'304 000', clicks:'3 900', ctr:'1.28%', leads:40, cpl:'163 ₴', status:'paused' },
+      { name:'Instagram Stories', spend:'2 500 ₴', impressions:'55 000', clicks:'1 310', ctr:'2.38%', leads:18, cpl:'139 ₴', status:'active' },
+    ],
+    insights: [
+      { icon:'🚀', type:'green', title:'438 лідів за місяць', text:'Стабільне зростання кожного тижня. Кампанії набирають обертів.' },
+      { icon:'💰', type:'green', title:'CPL -8% за місяць', text:'При рості витрат +22% вартість ліда знизилась. Масштабування ефективне.' },
+      { icon:'⏸', type:'amber', title:'Широка коштує дорого', text:'6 500 ₴ за місяць при CPL 163 ₴. Рекомендую перерозподілити бюджет.' },
+      { icon:'📊', type:'blue', title:'Ретаргетинг — пріоритет', text:'162 ліди по 69 ₴ — найкраще співвідношення ціни та якості.' },
+    ]
+  }
+};
+
+const PIE_COLORS = ['#1a6ef5','#1a8a5a','#e5890a','#c93535'];
+let chartMain, chartPie;
+
+function switchPeriod(key, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render(key);
+}
+
+function render(key) {
+  const d = DATA[key];
+  document.getElementById('report-title').textContent = d.title;
+  document.getElementById('report-sub').textContent = d.sub;
+
+  // Metrics
+  document.getElementById('metrics-grid').innerHTML = d.metrics.map(m => `
+    <div class="metric-card">
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-value">${m.value}</div>
+      <div class="metric-delta ${m.up ? 'delta-up' : 'delta-down'}">
+        ${m.up ? '▲' : '▼'} ${m.delta} vs попередній
+      </div>
+    </div>
+  `).join('');
+
+  // Campaigns
+  document.getElementById('campaign-tbody').innerHTML = d.campaigns.map(c => `
+    <tr>
+      <td class="campaign-name">${c.name}</td>
+      <td class="mono">${c.spend}</td>
+      <td class="mono">${c.impressions}</td>
+      <td class="mono">${c.clicks}</td>
+      <td class="mono">${c.ctr}</td>
+      <td class="mono" style="font-weight:700">${c.leads}</td>
+      <td class="mono">${c.cpl}</td>
+      <td><span class="badge ${c.status === 'active' ? 'badge-active' : 'badge-paused'}">${c.status === 'active' ? 'Активна' : 'Пауза'}</span></td>
+    </tr>
+  `).join('');
+
+  // Insights
+  document.getElementById('insights-row').innerHTML = d.insights.map(i => `
+    <div class="insight-card">
+      <div class="insight-icon ${i.type}">${i.icon}</div>
+      <div>
+        <div class="insight-title">${i.title}</div>
+        <div class="insight-text">${i.text}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Pie legend
+  document.getElementById('pie-legend').innerHTML = d.pie.labels.map((l, i) => {
+    const total = d.pie.data.reduce((a, b) => a + b, 0);
+    const pct = Math.round(d.pie.data[i] / total * 100);
+    return `<span class="legend-item"><span class="legend-dot" style="background:${PIE_COLORS[i]}"></span>${l} — ${pct}%</span>`;
+  }).join('');
+
+  // Charts
+  if (chartMain) chartMain.destroy();
+  if (chartPie) chartPie.destroy();
+
+  chartMain = new Chart(document.getElementById('chart-main'), {
+    data: {
+      labels: d.days,
+      datasets: [
+        {
+          type: 'bar', label: 'Витрати', data: d.spend,
+          backgroundColor: 'rgba(26,110,245,0.15)',
+          borderColor: '#1a6ef5', borderWidth: 1.5,
+          yAxisID: 'y', borderRadius: 4
+        },
+        {
+          type: 'line', label: 'Ліди', data: d.leads,
+          borderColor: '#1a8a5a', backgroundColor: 'transparent',
+          borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#1a8a5a',
+          yAxisID: 'y2', tension: 0.35
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+      scales: {
+        x: {
+          ticks: { font: { size: 11, family: 'Manrope' }, color: '#a09f9a', autoSkip: false, maxRotation: 0 },
+          grid: { display: false }, border: { color: 'rgba(0,0,0,0.08)' }
+        },
+        y: {
+          ticks: { font: { size: 11, family: 'Manrope' }, color: '#a09f9a', callback: v => v + '₴' },
+          grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false }
+        },
+        y2: {
+          position: 'right',
+          ticks: { font: { size: 11, family: 'Manrope' }, color: '#1a8a5a' },
+          grid: { display: false }, border: { display: false }
+        }
+      }
+    }
+  });
+
+  chartPie = new Chart(document.getElementById('chart-pie'), {
+    type: 'doughnut',
+    data: {
+      labels: d.pie.labels,
+      datasets: [{
+        data: d.pie.data,
+        backgroundColor: PIE_COLORS,
+        borderWidth: 3,
+        borderColor: '#ffffff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.label}: ${ctx.parsed} ₴`
+        }
+      }}
+    }
+  });
+}
+
+render('today');
+</script>
+</body>
+</html>
